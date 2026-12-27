@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RBC TFSA · 免佣金 ETF 智能量化终端</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Glass Navbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">R</div>
+        <div>
+          <h1>RBC TFSA · 免佣金 ETF 量化终端</h1>
+          <p class="subtitle">专为加拿大 RBC Direct Investing TFSA 打造 · 多因子轮动与定投决策</p>
+        </div>
+      </div>
+
+      <div class="market-tabs" role="tablist">
+        <button class="tab-btn active" data-cat="ALL">🌐 全部免佣 ETF</button>
+        <button class="tab-btn" data-cat="全球配置">🌍 全球配置</button>
+        <button class="tab-btn" data-cat="美股国际">🇺🇸 美股与国际</button>
+        <button class="tab-btn" data-cat="加股红利">🇨🇦 加股与免税红利</button>
+        <button class="tab-btn" data-cat="债券避险">🛡️ 债券与现金</button>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span id="lastUpdated">加载中...</span>
+        </div>
+        <button id="btnRefresh" class="btn-primary">
+          <span class="btn-icon">↻</span> 抓取最新行情与新闻
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Market Regime + TFSA Contribution Allocator Strip -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">当前 TFSA 市场风控状态</span>
+          <div class="kpi-value" style="font-size:20px;margin-top:8px" id="kpiRegime">--</div>
+          <span class="kpi-sub" id="kpiRegimeDesc">分析基准趋势与波动率...</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">今日建议增配 / 定投 ETF</span>
+          <div class="kpi-value text-emerald" id="kpiBuyCount">--</div>
+          <span class="kpi-sub" id="kpiTopBuy">首选标的: --</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">ETF 轮动回测夏普 (vs XEQT)</span>
+          <div class="kpi-value text-cyan" id="kpiSharpe">--</div>
+          <span class="kpi-sub" id="kpiAnnRet">年化收益: -- | 最大回撤: --</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">💰 本次 TFSA 计划投入金额 (CAD)</span>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+            <span style="font-size:18px;font-weight:700;color:#38bdf8">C$</span>
+            <input id="tfsaBudget" type="number" min="100" step="500" value="7000"
+              style="width:100%;background:rgba(15,23,42,0.9);border:1px solid rgba(56,189,248,0.4);color:#f8fafc;font-size:20px;font-weight:800;border-radius:10px;padding:4px 10px;outline:none;" />
+          </div>
+          <span class="kpi-sub">自动按风险平价权重换算每只 ETF 买入金额与股数</span>
+        </div>
+      </section>
+
+      <!-- Actionable Today's Signals Banner -->
+      <section class="action-strip">
+        <div class="action-column buy-box">
+          <div class="section-head">
+            <h3>🟢 今日首选增配 / 定投 ETF (Top Alpha)</h3>
+            <span class="badge badge-buy">免佣金做多精选</span>
+          </div>
+          <div id="topBuyCards" class="mini-card-grid"></div>
+        </div>
+        <div class="action-column sell-box">
+          <div class="section-head">
+            <h3>🔴 弱势观察 / 建议逢高调仓或避险</h3>
+            <span class="badge badge-sell">TFSA 额度保护</span>
+          </div>
+          <div id="topSellCards" class="mini-card-grid"></div>
+        </div>
+      </section>
+
+      <!-- Main Workspace -->
+      <section class="workspace-grid">
+        <div class="left-col">
+          <div class="glass-panel">
+            <div class="panel-header">
+              <div>
+                <h2>RBC TFSA 免佣金 ETF 多因子截面评分与配置建议</h2>
+                <p class="panel-sub">全部为 TSX 挂牌加元计价核心 ETF · 点击任意行查看 90 日趋势与六大因子雷达图</p>
+              </div>
+              <div class="filter-bar">
+                <input type="text" id="searchInput" placeholder="搜索代码 / 名称 / 类别..." />
+                <select id="actionFilter">
+                  <option value="ALL">全部建议</option>
+                  <option value="BUY_ALL">仅看增配/定投</option>
+                  <option value="HOLD">仅看持有不动</option>
+                  <option value="SELL_ALL">仅看调仓/规避</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="signal-table">
+                <thead>
+                  <tr>
+                    <th>排名</th>
+                    <th>ETF 标的</th>
+                    <th>最新价(CAD)</th>
+                    <th>今日涨跌</th>
+                    <th>综合 Alpha</th>
+                    <th>TFSA 建议</th>
+                    <th>建议配比 / 股数</th>
+                    <th>逢低买点 / 目标位</th>
+                    <th>股息率 / MER</th>
+                    <th>120D夏普</th>
+                  </tr>
+                </thead>
+                <tbody id="signalTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="glass-panel inspector-panel" id="inspectorPanel">
+            <div class="panel-header">
+              <div>
+                <h2 id="inspTitle">ETF 深度诊断</h2>
+                <p class="panel-sub" id="inspRationale">请在上方表格中选择任意 ETF</p>
+              </div>
+              <div id="inspBadge"></div>
+            </div>
+
+            <div class="inspector-grid">
+              <div class="chart-box">
+                <div class="chart-title">
+                  <span>90日走势 · EMA20/60 · ATR逢低吸纳/目标参考位</span>
+                  <span class="chart-legend">
+                    <i class="dot dot-price"></i>收盘
+                    <i class="dot dot-ema20"></i>EMA20
+                    <i class="dot dot-ema60"></i>EMA60
+                    <i class="dot dot-tp"></i>目标位
+                    <i class="dot dot-sl"></i>逢低买点
+                  </span>
+                </div>
+                <div id="priceChartSvg" class="svg-host"></div>
+              </div>
+              <div class="radar-box">
+                <div class="chart-title"><span>六大核心因子截面雷达 (0–100)</span></div>
+                <div id="radarChartSvg" class="svg-host"></div>
+                <div id="pillarBars" class="pillar-bars"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-col">
+          <div class="glass-panel">
+            <div class="panel-header">
+              <div>
+                <h2>🎛️ 六大因子权重实验室</h2>
+                <p class="panel-sub">偏向长期稳健可调高「回撤风控」，偏向轮动可调高「动量」</p>
+              </div>
+            </div>
+            <div class="sliders-wrap" id="weightSliders"></div>
+            <div class="slider-actions">
+              <button id="btnRecalc" class="btn-secondary">⚡ 应用权重立即重算</button>
+              <button id="btnResetWeights" class="btn-ghost">恢复默认</button>
+            </div>
+          </div>
+
+          <div class="glass-panel">
+            <div class="panel-header">
+              <div>
+                <h2>📈 TFSA ETF 轮动策略回测 (Top-4 vs XEQT.TO)</h2>
+                <p class="panel-sub">每 20 个交易日按风险调整动量调仓，对比持有 XEQT.TO</p>
+              </div>
+            </div>
+            <div id="backtestChartSvg" class="svg-host svg-sm"></div>
+            <div class="bt-metrics" id="btMetrics"></div>
+          </div>
+
+          <div class="glass-panel news-panel">
+            <div class="panel-header">
+              <div>
+                <h2>📰 北美宏观 / TSX / ETF 实时新闻与情绪</h2>
+                <p class="panel-sub" id="newsSub">自动抓取加拿大央行、TSX、标普500与ETF资讯</p>
+              </div>
+            </div>
+            <div id="newsFeed" class="news-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>⚠️ 提示：所有因子评分与 TFSA 配置建议仅供个人研究参考；下单前请在 RBC Direct Investing 确认目标 ETF 仍在最新免佣清单中。</span>
+      <span>数据分类存储：<code>~/Desktop/Quantitive Research/data/</code> · 纯本地代码运行</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

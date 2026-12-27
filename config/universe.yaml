@@ -1,0 +1,60 @@
+# RBC Direct Investing TFSA — Commission-Free ETF Quant Configuration
+# 专注加拿大 RBC TFSA 免佣金 ETF (TSX 挂牌 · CAD 计价)，可随时在下方增删标的或调整权重
+# 注：下单前建议在 RBC Direct Investing 官网 Commission-Free ETFs 页面核对最新免佣清单
+
+app:
+  title: "RBC TFSA · 免佣金 ETF 智能量化终端"
+  host: "127.0.0.1"
+  port: 8868
+  lookback_days: 340
+  benchmark_symbol: "XEQT.TO"
+  currency: "CAD"
+
+etf_universe:
+  # 1. 一站式全球股债配置 (All-in-One Core)
+  - { symbol: "XEQT.TO", name: "iShares 全球纯股核心", category: "全球配置", risk_tier: "成长", mer: 0.20, note: "100% 全球股票，TFSA 核心底仓首选" }
+  - { symbol: "XGRO.TO", name: "iShares 80/20 成长配置", category: "全球配置", risk_tier: "成长", mer: 0.20, note: "80% 股票 + 20% 债券" }
+  - { symbol: "XBAL.TO", name: "iShares 60/40 平衡配置", category: "全球配置", risk_tier: "平衡", mer: 0.20, note: "60% 股票 + 40% 债券" }
+  - { symbol: "XCNS.TO", name: "iShares 40/60 稳健配置", category: "全球配置", risk_tier: "稳健", mer: 0.20, note: "40% 股票 + 60% 债券" }
+
+  # 2. 美股与全球核心指数 (US & International Core)
+  - { symbol: "XUS.TO",  name: "iShares 标普500 (非对冲)", category: "美股核心", risk_tier: "成长", mer: 0.09, note: "追踪美股 S&P 500，极低费率" }
+  - { symbol: "XSP.TO",  name: "iShares 标普500 (加元对冲)", category: "美股核心", risk_tier: "成长", mer: 0.09, note: "屏蔽美元/加元汇率波动" }
+  - { symbol: "XUU.TO",  name: "iShares 美股全市场", category: "美股核心", risk_tier: "成长", mer: 0.07, note: "覆盖美国大中小盘全市场" }
+  - { symbol: "XAW.TO",  name: "iShares 全球(除加拿大)", category: "国际市场", risk_tier: "成长", mer: 0.22, note: "美股+发达+新兴，不含加股" }
+  - { symbol: "XEF.TO",  name: "iShares 发达市场 (欧日澳)", category: "国际市场", risk_tier: "成长", mer: 0.22, note: "欧洲、日本、澳洲发达股市" }
+  - { symbol: "XEC.TO",  name: "iShares 新兴市场", category: "国际市场", risk_tier: "进取", mer: 0.27, note: "中印台韩巴等新兴市场" }
+
+  # 3. 加拿大本土与 TFSA 免税高股息 (Canada Core & Dividend)
+  - { symbol: "XIC.TO",  name: "iShares 加拿大全市场", category: "加股核心", risk_tier: "成长", mer: 0.06, note: "S&P/TSX 全市场，0.06%超低费率" }
+  - { symbol: "XIU.TO",  name: "iShares 加拿大蓝筹60", category: "加股核心", risk_tier: "成长", mer: 0.18, note: "加拿大流动性最强 60 大蓝筹" }
+  - { symbol: "XEI.TO",  name: "iShares 加拿大高股息", category: "高股息红利", risk_tier: "稳健", mer: 0.22, note: "TFSA 持有加拿大红利 0% 预扣税" }
+  - { symbol: "XDIV.TO", name: "iShares 加拿大优质红利", category: "高股息红利", risk_tier: "稳健", mer: 0.11, note: "精选 20 只高质高股息加股" }
+  - { symbol: "XDV.TO",  name: "iShares 加拿大精选股息", category: "高股息红利", risk_tier: "稳健", mer: 0.55, note: "30 只高派息加拿大企业" }
+  - { symbol: "XRE.TO",  name: "iShares 加拿大 REITs", category: "高股息红利", risk_tier: "平衡", mer: 0.61, note: "商业与住宅地产信托收息" }
+
+  # 4. 债券与现金避险 (Fixed Income & Cash)
+  - { symbol: "XBB.TO",  name: "iShares 加拿大综合债", category: "债券避险", risk_tier: "防御", mer: 0.10, note: "加拿大投资级综合债券基准" }
+  - { symbol: "XSB.TO",  name: "iShares 加拿大短期债", category: "债券避险", risk_tier: "防御", mer: 0.10, note: "低久期利率敏感度低" }
+  - { symbol: "XQB.TO",  name: "iShares 高评级债券", category: "债券避险", risk_tier: "防御", mer: 0.13, note: "高信用等级政府与优质企债" }
+  - { symbol: "XCB.TO",  name: "iShares 加拿大企业债", category: "债券避险", risk_tier: "防御", mer: 0.16, note: "投资级企业债票息更高" }
+  - { symbol: "CMR.TO",  name: "iShares 货币市场现金", category: "债券避险", risk_tier: "现金", mer: 0.14, note: "TFSA 闲置资金安全停泊港" }
+
+factor_weights:
+  momentum: 0.26         # 动量轮动 (20D/60D/120D 动量 + 风险调整动量 IR)
+  trend: 0.22            # 趋势跟踪 (EMA多头排列 + MACD + ADX + 唐奇安通道)
+  volatility_risk: 0.18  # TFSA回撤风控 (低波动 + 夏普比率 + 卡玛比率 + 回撤保护)
+  mean_reversion: 0.14   # 逢低定投 (RSI-14 + 布林带Z值 + 5D短期回调)
+  volume_flow: 0.10      # 量价资金 (放量方向比 + OBV斜率 + MFI资金流)
+  sentiment: 0.10        # 宏观与ETF舆情 (北美/央行/股市实时新闻打分)
+
+signal_thresholds:
+  strong_buy: 0.80       # 综合Z >= 0.80 -> 强烈增配
+  buy: 0.30              # 0.30 <= Z < 0.80 -> 建议定投/加仓
+  trim: -0.35            # -0.85 < Z <= -0.35 -> 逢高减仓/调仓
+  avoid: -0.85           # Z <= -0.85 -> 暂时规避
+
+risk_management:
+  max_single_position_pct: 25.0
+  atr_dip_buy_mult: 1.5
+  atr_take_profit_mult: 3.0

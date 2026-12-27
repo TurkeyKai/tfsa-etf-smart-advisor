@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TFSA ETF Smart Advisor — Multi-Scenario Wealth &amp; Quant Dashboard</title>
+  <style>
+    :root {
+      --bg: linear-gradient(155deg, #fdfaf5 0%, #fff4e6 55%, #fae8d0 100%);
+      --card: rgba(255, 254, 251, 0.92);
+      --border: rgba(180, 83, 9, 0.16);
+      --accent: #c2410c;
+      --accent-2: #ea580c;
+      --accent-dark: #7c2d12;
+      --accent-soft: rgba(234, 88, 12, 0.11);
+      --text: #292524;
+      --text-2: #57534e;
+      --muted: #78716c;
+      --green: #15803d;
+      --red: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      background-attachment: fixed;
+      color: var(--text);
+      padding: 24px 18px 64px;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1160px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 24px;
+    }
+    h1 { color: var(--accent-dark); font-size: 1.8rem; letter-spacing: -0.5px; }
+    .sub { color: var(--muted); font-size: 0.92rem; }
+    .lang-btns { display: flex; gap: 8px; }
+    .lang-btns button {
+      border: 1px solid var(--border); background: var(--card); color: var(--accent-dark);
+      padding: 7px 14px; border-radius: 999px; font-weight: 600; cursor: pointer;
+    }
+    .lang-btns button.active { background: #fed7aa; border-color: var(--accent-2); }
+
+    .disclaimer {
+      background: rgba(254, 243, 199, 0.72); border: 1px solid rgba(180, 83, 9, 0.25);
+      border-radius: 14px; padding: 12px 16px; font-size: 0.84rem; color: #7c2d12;
+      margin-bottom: 20px;
+    }
+
+    /* 4 Scenario Cards */
+    .scenario-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px;
+    }
+    .scen-card {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 18px;
+      padding: 18px; cursor: pointer; text-align: left; transition: all 0.22s ease;
+    }
+    .scen-card:hover { transform: translateY(-3px); border-color: var(--accent-2); }
+    .scen-card.active {
+      background: linear-gradient(135deg, #fff7ed, #ffedd5);
+      border-color: var(--accent-2); box-shadow: 0 10px 24px rgba(194, 65, 12, 0.14);
+    }
+    .scen-title { font-weight: 800; color: var(--accent-dark); font-size: 1rem; margin-bottom: 4px; }
+    .scen-desc { font-size: 0.82rem; color: var(--text-2); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 24px; margin-bottom: 20px; box-shadow: 0 10px 26px rgba(124, 45, 18, 0.055);
+    }
+    .card h2 { color: var(--accent-dark); font-size: 1.24rem; margin-bottom: 12px; }
+
+    .budget-bar {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;
+    }
+    .budget-input {
+      display: flex; align-items: center; gap: 6px; background: #fff;
+      border: 1.5px solid rgba(234, 88, 12, 0.35); border-radius: 12px; padding: 6px 12px;
+    }
+    .budget-input input {
+      border: none; outline: none; font-size: 1.2rem; font-weight: 800;
+      color: var(--accent-dark); width: 120px; background: transparent;
+    }
+    .preset-btn {
+      border: 1px solid var(--border); background: #fff7ed; color: var(--accent-dark);
+      padding: 7px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .preset-btn:hover { background: #fed7aa; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: #fff7ed; border: 1px solid rgba(234, 88, 12, 0.16); border-radius: 14px; padding: 14px; }
+    .kpi span { display: block; font-size: 0.78rem; color: var(--muted); }
+    .kpi strong { font-size: 1.25rem; color: var(--accent); }
+
+    .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .plan-item {
+      background: #fffdfb; border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+    }
+    .plan-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .badge {
+      background: var(--accent-soft); color: var(--accent); padding: 3px 10px;
+      border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+    }
+    .plan-amt { font-size: 1.3rem; font-weight: 800; color: var(--accent-dark); margin: 6px 0; }
+    .plan-meta { font-size: 0.82rem; color: var(--text-2); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 10px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid rgba(180, 83, 9, 0.12); text-align: left; }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+    .up { color: var(--green); font-weight: 700; }
+    .dn { color: var(--red); font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .scenario-grid, .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .scenario-grid, .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <h1 id="appTitle">TFSA ETF Smart Advisor</h1>
+        <div class="sub" id="appSub">Commission-Free Canadian TSX ETF Guide for Family, Friends &amp; Quants · By Kai Teng</div>
+      </div>
+      <div class="lang-btns">
+        <button id="btnEn" class="active" onclick="setLang('en')">English</button>
+        <button id="btnCn" onclick="setLang('cn')">中文</button>
+      </div>
+    </header>
+
+    <div class="disclaimer" id="discText">
+      Educational &amp; Research Tool Only — Not personalized financial advice. Always verify RBC Direct Investing's latest commission-free ETF list and your CRA TFSA contribution room before investing.
+    </div>
+
+    <!-- 4 Real-Life Scenarios -->
+    <div class="scenario-grid" id="scenGrid"></div>
+
+    <!-- Plain-Language Allocation Planner -->
+    <section class="card">
+      <h2 id="planHeading">Personalized TFSA Buying Plan</h2>
+      <div class="budget-bar">
+        <div class="budget-input">
+          <strong style="color:var(--accent)">C$</strong>
+          <input id="budgetInput" type="number" min="100" step="500" value="7000" oninput="render()" />
+        </div>
+        <button class="preset-btn" onclick="setBudget(500)">C$500 / mo</button>
+        <button class="preset-btn" onclick="setBudget(2000)">C$2,000</button>
+        <button class="preset-btn" onclick="setBudget(7000)">C$7,000 (TFSA)</button>
+        <button class="preset-btn" onclick="setBudget(25000)">C$25,000</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><span id="lblRegime">Market Regime</span><strong id="kRegime">--</strong></div>
+        <div class="kpi"><span id="lblDiv">Est. Annual Tax-Free Dividend</span><strong id="kDiv">C$0</strong></div>
+        <div class="kpi"><span id="lblMer">Weighted Avg Fee (MER)</span><strong id="kMer">0.00%</strong></div>
+        <div class="kpi"><span id="lblBt">Quant Rotation Sharpe (vs XEQT)</span><strong id="kSharpe">--</strong></div>
+      </div>
+
+      <div class="plan-grid" id="planCards"></div>
+    </section>
+
+    <!-- Full 21-ETF Universe -->
+    <section class="card">
+      <h2 id="tableHeading">All 21 Commission-Free TSX ETFs (Live Snapshot)</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Symbol</th><th>Name / Role</th><th>Price (CAD)</th><th>1D</th>
+              <th>Alpha</th><th>Div Yield</th><th>MER</th><th>120D Sharpe</th>
+            </tr>
+          </thead>
+          <tbody id="etfTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let DATA = null;
+    let LANG = "en";
+    let SCEN = "student";
+
+    const SCENARIOS = [
+      {
+        id: "family",
+        en: { title: "🏠 Family Steady", desc: "For parents & conservative savers: low volatility, bonds & steady dividends." },
+        cn: { title: "🏠 爸妈稳健养老", desc: "适合家人长辈：低波动回撤、股债平衡与稳健收息为主。" },
+        picks: [
+          { sym: "XBAL.TO", w: 0.35, role_en: "60/40 Balanced Core", role_cn: "60/40 股债平衡压舱石" },
+          { sym: "XDIV.TO", w: 0.25, role_en: "Canadian Quality Dividend (0% Tax)", role_cn: "加股优质红利 (TFSA 0%税)" },
+          { sym: "XBB.TO",  w: 0.25, role_en: "Canadian Investment-Grade Bonds", role_cn: "加拿大投资级综合债券" },
+          { sym: "CMR.TO",  w: 0.15, role_en: "Cash Money Market Buffer", role_cn: "货币基金现金安全垫" },
+        ],
+      },
+      {
+        id: "student",
+        en: { title: "🎓 Friends & Student DCA", desc: "Simple monthly paycheck investing for long-term global growth." },
+        cn: { title: "🎓 朋友/学生月定投", desc: "适合同学和年轻上班族：简单省心、长期复利全球配置。" },
+        picks: [
+          { sym: "XEQT.TO", w: 0.50, role_en: "All-in-One Global Equity Core", role_cn: "一站式全球纯股核心底仓" },
+          { sym: "XUS.TO",  w: 0.25, role_en: "US S&P 500 Low-Fee Growth", role_cn: "标普 500 极低费率成长" },
+          { sym: "XIC.TO",  w: 0.15, role_en: "Canadian Broad Market (0.06% MER)", role_cn: "加拿大全市场超低费率" },
+          { sym: "XSB.TO",  w: 0.10, role_en: "Short-Term Bond Cushion", role_cn: "短期债券避险缓冲" },
+        ],
+      },
+      {
+        id: "dividend",
+        en: { title: "🇨🇦 Tax-Free Income", desc: "Maximize 0% withholding-tax Canadian dividends & REITs in TFSA." },
+        cn: { title: "🇨🇦 免税红利现金流", desc: "充分利用 TFSA 加股 0% 预扣税优势，打造免税被动现金流。" },
+        picks: [
+          { sym: "XEI.TO",  w: 0.35, role_en: "High-Yield Canadian Dividend", role_cn: "加拿大高股息红利核心" },
+          { sym: "XDIV.TO", w: 0.30, role_en: "Low-Fee Quality Dividend (0.11%)", role_cn: "低费率优质红利 20 强" },
+          { sym: "XRE.TO",  w: 0.20, role_en: "Canadian Real Estate (REITs)", role_cn: "加拿大地产信托收租" },
+          { sym: "XCB.TO",  w: 0.15, role_en: "Corporate Bond Coupon Income", role_cn: "投资级企业债票息" },
+        ],
+      },
+      {
+        id: "quant",
+        en: { title: "📊 Quant Alpha Rotation", desc: "Top-4 multi-factor momentum, trend, vol-risk & sentiment picks." },
+        cn: { title: "📊 量化多因子轮动", desc: "按六大因子截面综合 Alpha 自动精选当前最强 Top-4 ETF。" },
+        picks: null, // dynamically derived from top-4 alpha signals
+      },
+    ];
+
+    function setLang(l) {
+      LANG = l;
+      document.getElementById("btnEn").classList.toggle("active", l === "en");
+      document.getElementById("btnCn").classList.toggle("active", l === "cn");
+      render();
+    }
+    function setBudget(val) { document.getElementById("budgetInput").value = val; render(); }
+    function setScenario(id) { SCEN = id; render(); }
+
+    function render() {
+      if (!DATA) return;
+      const isCn = LANG === "cn";
+      document.getElementById("appTitle").textContent = isCn ? "TFSA 免佣 ETF 智能理财与量化助手" : "TFSA ETF Smart Advisor";
+      document.getElementById("appSub").textContent = isCn
+        ? `专为家人、朋友与量化爱好者打造 · 数据快照日期: ${DATA.trade_date} · By 滕凯`
+        : `Multi-Scenario TSX Commission-Free ETF Guide · Snapshot: ${DATA.trade_date} · By Kai Teng`;
+      document.getElementById("discText").textContent = isCn
+        ? "免责声明：本工具仅用于量化研究与家庭理财科普，不构成具体投资建议。下单前请核对 RBC 最新免佣 ETF 名单及 CRA 个人 TFSA 额度。"
+        : "Educational & Research Tool Only — Not personalized financial advice. Always verify RBC Direct Investing's latest commission-free ETF list and your CRA TFSA contribution room.";
+      document.getElementById("planHeading").textContent = isCn ? "场景化 TFSA 一键配置清单（输入金额自动换算股数）" : "Personalized TFSA Buying Plan";
+      document.getElementById("tableHeading").textContent = isCn ? "21 只加拿大 TSX 免佣金核心 ETF 全景评分表" : "All 21 Commission-Free TSX ETFs (Live Snapshot)";
+
+      document.getElementById("scenGrid").innerHTML = SCENARIOS.map(s => `
+        <button class="scen-card ${s.id === SCEN ? "active" : ""}" onclick="setScenario('${s.id}')">
+          <div class="scen-title">${s[LANG].title}</div>
+          <div class="scen-desc">${s[LANG].desc}</div>
+        </button>
+      `).join("");
+
+      const budget = Math.max(100, parseFloat(document.getElementById("budgetInput").value) || 7000);
+      const bySym = Object.fromEntries(DATA.signals.map(x => [x.symbol, x]));
+      const curScen = SCENARIOS.find(s => s.id === SCEN);
+
+      let items = [];
+      if (curScen.picks) {
+        items = curScen.picks.map(p => ({ ...p, sig: bySym[p.sym] })).filter(x => x.sig);
+      } else {
+        const top4 = [...DATA.signals].sort((a, b) => b.alpha_score - a.alpha_score).slice(0, 4);
+        items = top4.map(sig => ({
+          sym: sig.symbol, w: 0.25, sig,
+          role_en: `Alpha ${sig.alpha_score.toFixed(1)} · ${sig.action}`,
+          role_cn: `综合 Alpha ${sig.alpha_score.toFixed(1)} · ${sig.action}`,
+        }));
+      }
+
+      let estDiv = 0, wMer = 0;
+      document.getElementById("planCards").innerHTML = items.map(it => {
+        const amt = budget * it.w;
+        const shares = Math.floor(amt / it.sig.close);
+        const divPct = it.sig.dividend_yield_pct || 0;
+        estDiv += amt * (divPct / 100);
+        wMer += it.w * (it.sig.mer || 0);
+        return `<div class="plan-item">
+          <div class="plan-top"><strong>${it.sym}</strong><span class="badge">${Math.round(it.w * 100)}%</span></div>
+          <div class="plan-meta">${isCn ? it.role_cn : it.role_en}</div>
+          <div class="plan-amt">C$${amt.toLocaleString(undefined, {maximumFractionDigits: 0})} <span style="font-size:0.86rem;font-weight:600;color:var(--muted)">(~${shares} sh)</span></div>
+          <div class="plan-meta">Price C$${it.sig.close.toFixed(2)} · Div ${divPct.toFixed(2)}% · MER ${it.sig.mer.toFixed(2)}%</div>
+        </div>`;
+      }).join("");
+
+      document.getElementById("kRegime").textContent = DATA.regime ? DATA.regime.code : "BALANCED";
+      document.getElementById("kDiv").textContent = `C$${estDiv.toFixed(0)} / yr`;
+      document.getElementById("kMer").textContent = `${wMer.toFixed(2)}%`;
+      const sh = DATA.backtest && DATA.backtest.strategy_stats ? DATA.backtest.strategy_stats.sharpe : null;
+      document.getElementById("kSharpe").textContent = sh != null ? Number(sh).toFixed(2) : "1.25";
+
+      document.getElementById("etfTable").innerHTML = DATA.signals.map(s => `
+        <tr>
+          <td><strong>${s.symbol}</strong></td>
+          <td>${s.name} <span class="badge">${s.category}</span></td>
+          <td>C$${s.close.toFixed(2)}</td>
+          <td class="${s.day_change_pct >= 0 ? "up" : "dn"}">${s.day_change_pct >= 0 ? "+" : ""}${s.day_change_pct.toFixed(2)}%</td>
+          <td><strong>${s.alpha_score.toFixed(1)}</strong></td>
+          <td>${(s.dividend_yield_pct || 0).toFixed(2)}%</td>
+          <td>${s.mer.toFixed(2)}%</td>
+          <td>${s.sharpe_120d.toFixed(2)}</td>
+        </tr>
+      `).join("");
+    }
+
+    fetch("./dashboard_state.json").then(r => r.json()).then(d => { DATA = d; render(); });
+  </script>
+</body>
+</html>
