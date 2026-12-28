@@ -11,26 +11,44 @@
 
 ---
 
-## 4 Built-In Real-Life Scenarios | 4 大真实生活使用场景
+## 1. 4 Built-In Real-Life Scenarios | 4 大真实生活使用场景
 
-1. **🏠 Family Steady & Retirement (爸妈稳健养老)**: Emphasizes low volatility, balanced 60/40 core (`XBAL.TO`), Canadian quality dividends (`XDIV.TO`), investment-grade bonds (`XBB.TO`), and cash buffer (`CMR.TO`).
-2. **🎓 Friends & Student Monthly DCA (朋友/学生月定投)**: Simple set-and-forget global growth (`XEQT.TO`, `XUS.TO`, `XIC.TO`, `XSB.TO`) for monthly paycheck or annual `C$7,000` TFSA contributions.
-3. **🇨🇦 Canadian Tax-Free Income (加拿大 TFSA 免税红利)**: Maximizes 0% withholding-tax Canadian dividends & REITs (`XEI.TO`, `XDIV.TO`, `XRE.TO`, `XCB.TO`) and calculates your **Estimated Annual Tax-Free Dividend (C$/yr)**.
-4. **📊 Quant Multi-Factor Alpha Rotation (量化多因子进阶轮动)**: Dynamically selects the Top-4 ETFs from our 6-pillar cross-sectional alpha engine (Momentum, Trend, Volatility Risk, Mean Reversion, Volume Flow & Macro News Sentiment).
+| Scenario | Best For | Core ETFs | Goal |
+| :--- | :--- | :--- | :--- |
+| **🏠 Family Steady** | Parents / conservative savers | `XBAL.TO`, `XDIV.TO`, `XBB.TO`, `CMR.TO` | Low drawdown, steady balanced compounding & cash cushion |
+| **🎓 Student Monthly DCA** | Friends / UofT students (`C$7,000/yr` TFSA) | `XEQT.TO`, `XUS.TO`, `XIC.TO`, `XSB.TO` | Zero-fuss global equity growth via monthly contributions |
+| **🇨🇦 Tax-Free Dividend** | Canadian TFSA income seekers | `XEI.TO`, `XDIV.TO`, `XRE.TO`, `XCB.TO` | Maximize 0% withholding-tax Canadian dividends & estimate annual `C$/yr` payout |
+| **📊 Quant 6-Factor Pro** | Quant & finance enthusiasts | Dynamic Top-4 from all 21 TSX ETFs | Cross-sectional Momentum, Trend, Vol Risk, Mean Reversion, Volume Flow & News Sentiment |
 
 ---
 
-## Two Ways to Use | 两种使用方式
+## 2. Step-by-Step Guide for Family, Friends & Developers | 分步上手指南
 
-### Option A: Share with Friends & Family (Zero Install / 手机浏览器直接打开)
-Open the warm-toned bilingual web app directly:  
-👉 **https://turkeykai.github.io/tfsa-etf-smart-advisor/**
+### Path A: Zero-Install Web App (推荐给家人和朋友 — 手机/电脑直接打开)
+1. **Step 1**: Open **https://turkeykai.github.io/tfsa-etf-smart-advisor/** in Safari, Chrome, or WeChat browser.
+2. **Step 2**: Choose your **Life Scenario** (`爸妈稳健养老` / `朋友学生月定投` / `TFSA 免税红利` / `量化多因子进阶`).
+3. **Step 3**: Type your TFSA budget in CAD (e.g., `C$7,000` annual room or `C$500` monthly paycheck) — the planner instantly outputs exact **suggested share counts, weights, MER fees, and estimated annual tax-free dividends**.
+4. **Step 4**: Switch freely between **中文 / English** at the top right.
 
-### Option B: Run the Full Live FastAPI Backend on Mac (本地一键拉取实时行情与新闻)
-```bash
-pip install -r requirements.txt
-uvicorn src.app:app --host 127.0.0.1 --port 8868
-# Or on macOS, simply double-click: 启动量化分析看板.command
-```
+### Path B: Run the Live FastAPI Backend on Mac/Linux (本地拉取实时行情与新闻)
+1. **Step 1 — Install Dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. **Step 2 — Launch FastAPI Server**:
+   ```bash
+   uvicorn src.app:app --host 127.0.0.1 --port 8868
+   # macOS shortcut: simply double-click 启动量化分析看板.command
+   ```
+3. **Step 3 — Run Automated Verification Suite (`6/6`)**:
+   ```bash
+   python3 -m unittest discover -s tests -v
+   ```
 
-> **Disclaimer**: For educational and quantitative research purposes only — not personalized financial advice.
+---
+
+## 3. Project Structure & Disclaimer | 目录结构与免责声明
+- `docs/index.html` & `docs/dashboard_state.json`: Static GitHub Pages bilingual web app & precomputed 21-ETF snapshot.
+- `src/`: Live FastAPI server (`app.py`), data/news fetchers, 6-pillar cross-sectional factor engine (`factors.py`, `signal_engine.py`), and rotation backtest pipeline.
+- `config/universe.yaml`: Full 21 commission-free TSX ETF metadata & risk tiers.
+- **Disclaimer**: For educational and quantitative research purposes only — not personalized financial advice.
