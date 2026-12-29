@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
+import io
 import json
+import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+
+from lm_studio_advisor import build_scenario_plan, generate_tfsa_advisor_memo
 
 
 class TestTFSAETFSmartAdvisor(unittest.TestCase):
@@ -48,6 +55,39 @@ class TestTFSAETFSmartAdvisor(unittest.TestCase):
         cfg = ROOT / "config" / "universe.yaml"
         self.assertTrue(cfg.exists())
         self.assertGreater(len(cfg.read_text(encoding="utf-8")), 100)
+
+    def test_scenario_plan_allocates_full_budget_across_all_modes(self) -> None:
+        for mode in ("family", "student", "dividend", "quant"):
+            plan = build_scenario_plan(self.state, scenario=mode, budget_cad=7000.0)
+            self.assertEqual(len(plan["allocations"]), 4)
+            self.assertAlmostEqual(sum(a["cad_amount"] for a in plan["allocations"]), 7000.0, delta=1.0)
+            self.assertIn("withholding tax", plan["tfsa_tax_note"].lower())
+
+    def test_lm_studio_tfsa_advisor_live_mocked(self) -> None:
+        plan = build_scenario_plan(self.state, scenario="dividend", budget_cad=7000.0)
+        fake = {
+            "model": "qwen2.5-7b",
+            "choices": [{"message": {"content": "Canadian dividend ETFs XEI.TO and XDIV.TO enjoy 0% TFSA tax drag."}}],
+        }
+
+        class _Resp(io.BytesIO):
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                pass
+
+        with patch("urllib.request.urlopen", return_value=_Resp(json.dumps(fake).encode("utf-8"))):
+            res = generate_tfsa_advisor_memo(plan)
+        self.assertEqual(res["mode"], "lm_studio_live")
+        self.assertIn("XEI.TO", res["memo"])
+
+    def test_lm_studio_tfsa_advisor_offline_fallback(self) -> None:
+        plan = build_scenario_plan(self.state, scenario="family", budget_cad=10000.0)
+        with patch("urllib.request.urlopen", side_effect=OSError("LM Studio offline")):
+            res = generate_tfsa_advisor_memo(plan)
+        self.assertEqual(res["mode"], "offline_deterministic_fallback")
+        self.assertIn("XBAL.TO", res["memo"])
+        self.assertIn("10,000", res["memo"])
 
 
 if __name__ == "__main__":
