@@ -40,10 +40,16 @@
    uvicorn src.app:app --host 127.0.0.1 --port 8868
    # macOS shortcut: simply double-click 启动量化分析看板.command
    ```
-3. **Step 3 — Run Automated Verification Suite (`6/6`)**:
+3. **Step 3 — Run Automated Verification Suite (`9/9`)**:
    ```bash
    python3 -m unittest discover -s tests -v
    ```
+
+### Path C: Private Local LM Studio TFSA Copilot (零依赖本地 AI 理财解说)
+Run the zero-dependency CLI (`src/lm_studio_advisor.py`) to compute exact CAD allocations + US withholding-tax awareness and optionally query your local **LM Studio** (`http://localhost:1234/v1`) server (auto-falls back offline):
+```bash
+python3 src/lm_studio_advisor.py --scenario student --budget 7000 --lm-studio --lm-studio-url http://localhost:1234/v1
+```
 
 ---
 
